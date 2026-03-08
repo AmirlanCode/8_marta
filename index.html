@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
+  <title>С 8 Марта, Меруерт 🌷</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --rose: #e8547a;
+      --rose-light: #f59ab6;
+      --rose-deep: #b02255;
+      --lavender: #c084e8;
+      --lavender-light: #ddb8f8;
+      --gold: #d4a847;
+      --gold-light: #f0cc7a;
+      --green: #4a7c59;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #06020e;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--rose); border-radius: 4px; }
+
+    /* ── PROGRESS ── */
+    #progress {
+      position: fixed; top:0; left:0; height:3px; width:0%;
+      background: linear-gradient(90deg, var(--rose-deep), var(--rose), var(--lavender), var(--gold));
+      z-index:999;
+      box-shadow: 0 0 16px var(--rose), 0 0 32px rgba(232,84,122,0.4);
+      transition: width 0.1s linear;
+    }
+
+    /* ── BACKGROUND: deep noise + gradient ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(180,40,100,0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(160,72,220,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 90%, rgba(220,80,100,0.12) 0%, transparent 60%),
+        #06020e;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── GLOBAL BG ORBS ── */
+    .orb {
+      position: fixed;
+      border-radius:50%;
+      pointer-events:none;
+      z-index:0;
+      filter:blur(110px);
+    }
+    .orb-a {
+      width:750px; height:750px;
+      background: radial-gradient(circle, rgba(232,84,122,0.22), transparent 65%);
+      top:-300px; left:-220px;
+      animation: orbDrift 14s ease-in-out infinite;
+    }
+    .orb-b {
+      width:620px; height:620px;
+      background: radial-gradient(circle, rgba(180,80,240,0.18), transparent 65%);
+      bottom:-200px; right:-180px;
+      animation: orbDrift 18s ease-in-out infinite reverse;
+    }
+    .orb-c {
+      width:400px; height:400px;
+      background: radial-gradient(circle, rgba(212,168,71,0.12), transparent 65%);
+      bottom: 30vh; left: 5%;
+      animation: orbDrift 20s ease-in-out 5s infinite;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Three.js canvas fills hero */
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Floating petals canvas */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── HERO Text Layout ── */
+    .hero-text {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 42vh; /* Push text below the bouquet */
+    }
+
+    .hero-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: rgba(245,154,182,0.7);
+      margin-bottom: 0.8rem;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 1s ease 0.3s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(5rem, 15vw, 13rem);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.9;
+      background: linear-gradient(135deg,
+        #ffffff 0%,
+        #ffd6e4 20%,
+        var(--rose-light) 40%,
+        #fff0f8 60%,
+        var(--gold-light) 80%,
+        #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 300% 300%;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1.2s ease 0.6s forwards, shimmerText 4s ease 2s infinite;
+      text-shadow: none;
+      filter:
+        drop-shadow(0 0 60px rgba(232,84,122,0.55))
+        drop-shadow(0 0 120px rgba(212,168,255,0.3));
+      letter-spacing: -0.02em;
+    }
+
+    .hero-date {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3.8rem);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      margin-top: 1rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s ease 0.9s forwards;
+    }
+    .hero-date span {
+      background: linear-gradient(120deg, var(--gold), #fffbe6, var(--gold-light), var(--rose-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: shimmerText 3s ease infinite;
+      filter: drop-shadow(0 0 30px rgba(212,168,71,0.6));
+    }
+
+    /* Decorative divider under hero name */
+    .hero-divider {
+      width: 200px; height: 2px;
+      margin: 1.4rem auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--rose-light), var(--gold), transparent);
+      opacity: 0;
+      animation: fadeUp 1s ease 1.2s forwards;
+      box-shadow: 0 0 16px rgba(212,168,71,0.6), 0 0 32px rgba(232,84,122,0.3);
+      border-radius: 2px;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 2.2s forwards;
+    }
+    .scroll-hint span {
+      font-size: 0.58rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(245,154,182,0.7), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ── MESSAGE SECTION ── */
+    #message {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7rem 2rem;
+    }
+
+    /* Decorative section separator */
+    #message::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(232,84,122,0.5) 30%, rgba(192,132,232,0.5) 70%, transparent 100%);
+    }
+
+    .msg-wrap {
+      max-width: 760px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(70px);
+      transition: opacity 1.4s cubic-bezier(.16,1,.3,1), transform 1.4s cubic-bezier(.16,1,.3,1);
+    }
+    .msg-wrap.visible { opacity:1; transform:translateY(0); }
+
+    /* Floating icon above card */
+    .msg-icon {
+      text-align: center;
+      font-size: 2.8rem;
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 0 20px rgba(232,84,122,0.8));
+      animation: iconFloat 3s ease-in-out infinite;
+      opacity: 0;
+      transition: opacity 1s ease 0.4s;
+    }
+    .msg-wrap.visible .msg-icon { opacity: 1; }
+
+    .msg-card {
+      background: linear-gradient(135deg,
+        rgba(255,255,255,0.04) 0%,
+        rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 32px;
+      padding: 4rem;
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(232,84,122,0.1) inset,
+        0 32px 80px rgba(0,0,0,0.5),
+        0 0 100px rgba(232,84,122,0.06);
+    }
+
+    .msg-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(232,84,122,0.18), transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgba(192,132,232,0.14), transparent 55%),
+        radial-gradient(ellipse at 80% 15%, rgba(212,168,71,0.08), transparent 45%);
+      pointer-events: none;
+    }
+
+    .msg-card::after {
+      content: '';
+      position: absolute;
+      top:-1px; left:8%; right:8%; height:2px;
+      background: linear-gradient(90deg, transparent, var(--rose), var(--lavender), var(--gold-light), transparent);
+      border-radius: 100%;
+      filter: blur(1px);
+    }
+
+    .msg-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1.5rem;
+      position: relative; z-index:1;
+    }
+
+    .msg-quote-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 9rem;
+      line-height: 0.5;
+      color: var(--rose);
+      opacity: 0.15;
+      position: relative; z-index:1;
+    }
+
+    .msg-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.25rem, 2.3vw, 1.85rem);
+      font-weight: 300;
+      line-height: 1.95;
+      color: rgba(255,255,255,0.9);
+      position: relative; z-index:1;
+      margin-top: 0.3rem;
+    }
+    .msg-body strong { color: var(--rose-light); font-weight: 600; }
+    .msg-body em { color: var(--lavender-light); font-style: italic; }
+
+    .msg-sig {
+      margin-top: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      position: relative; z-index:1;
+    }
+    .sig-line { flex:1; height:1px; background: linear-gradient(90deg, var(--rose), transparent); }
+    .sig-line-r { flex:1; height:1px; background: linear-gradient(270deg, var(--lavender), transparent); }
+    .sig-text {
+      font-family:'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255,255,255,0.4);
+      white-space: nowrap;
+    }
+
+    /* ── FLOWERS STRIP ── */
+    #flowers-strip {
+      position: relative;
+      z-index: 2;
+      padding: 3rem 2rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .flower-emoji {
+      font-size: 3rem;
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(30px) scale(0.5);
+      transition: all 0.6s cubic-bezier(.34,1.56,.64,1);
+      filter: drop-shadow(0 0 12px rgba(232,84,122,0.6));
+    }
+    .flower-emoji.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .flower-emoji:nth-child(2) { transition-delay: 0.1s; }
+    .flower-emoji:nth-child(3) { transition-delay: 0.2s; }
+    .flower-emoji:nth-child(4) { transition-delay: 0.3s; }
+    .flower-emoji:nth-child(5) { transition-delay: 0.4s; }
+    .flower-emoji:nth-child(6) { transition-delay: 0.5s; }
+    .flower-emoji:nth-child(7) { transition-delay: 0.6s; }
+
+    /* ── FINAL ── */
+    #final {
+      position: relative; z-index:2;
+      min-height: 80vh;
+      display: flex; flex-direction:column;
+      align-items: center; justify-content: center;
+      padding: 5rem 2rem;
+      text-align: center;
+    }
+    #final::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(192,132,232,0.4) 30%, rgba(212,168,71,0.4) 70%, transparent 100%);
+    }
+
+    .final-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 1.5rem;
+      opacity: 0; transform: translateY(20px);
+      transition: all 1s ease;
+    }
+    .final-eyebrow.visible { opacity: 1; transform: translateY(0); }
+
+    .final-title {
+      font-family:'Playfair Display', serif;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 700;
+      line-height: 1.0;
+      opacity:0; transform:translateY(50px);
+      transition: opacity 1.3s cubic-bezier(.16,1,.3,1), transform 1.3s cubic-bezier(.16,1,.3,1);
+    }
+    .final-title.visible { opacity:1; transform:translateY(0); }
+    .final-title .word-be {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--rose), var(--lavender), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .final-title .word-name {
+      display: block;
+      font-size: 0.7em;
+      font-style: normal;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.55);
+      background: none;
+      -webkit-text-fill-color: rgba(255,255,255,0.55);
+      margin-top: 0.3rem;
+    }
+
+    .final-sub {
+      margin-top: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      font-style: italic;
+      color: rgba(255,255,255,0.4);
+      opacity:0; transform:translateY(25px);
+      transition: opacity 1.2s ease 0.5s, transform 1.2s ease 0.5s;
+    }
+    .final-sub.visible { opacity:1; transform:translateY(0); }
+
+    /* Glowing heart at bottom */
+    .final-heart {
+      margin-top: 3rem;
+      font-size: 2.5rem;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.8s cubic-bezier(.34,1.56,.64,1) 0.8s;
+      filter: drop-shadow(0 0 24px rgba(232,84,122,0.9));
+    }
+    .final-heart.visible { opacity: 1; transform: scale(1); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      to { opacity:1; transform:translateY(0); }
+    }
+    @keyframes shimmerText {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes orbDrift {
+      0%,100% { transform:translate(0,0) scale(1); }
+      33% { transform:translate(50px,-60px) scale(1.1); }
+      66% { transform:translate(-30px,40px) scale(0.9); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.6; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+<div class="orb orb-c"></div>
+
+<!-- Petal canvas (behind everything) -->
+<canvas id="petal-canvas"></canvas>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <!-- Three.js fills this -->
+  <canvas id="three-canvas"></canvas>
+
+  <div class="hero-text">
+    <p class="hero-eyebrow">Международный женский день · 8 марта</p>
+    <h1 class="hero-name">Меруерт</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-date"><span>С 8 Марта</span> 🌷</p>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Прокрути</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══ MESSAGE ═══ -->
+<section id="message">
+  <div class="msg-wrap" id="msgWrap">
+    <div class="msg-icon">🌸</div>
+    <div class="msg-card">
+      <p class="msg-label">Тебе, Меруерт</p>
+      <div class="msg-quote-mark">"</div>
+      <p class="msg-body">
+        <strong>Меруерт</strong>, в этот особенный день хочется сказать тебе —
+        ты удивительный человек. Твоя улыбка озаряет всё вокруг,
+        а твоё присутствие делает мир <em>теплее и ярче</em>.
+        <br/><br/>
+        Пусть каждый день будет наполнен <strong>радостью, любовью</strong>
+        и теми маленькими счастливыми моментами, которых ты так заслуживаешь.
+        Весна расцветает вместе с тобой! 🌸
+      </p>
+      <div class="msg-sig">
+        <div class="sig-line"></div>
+        <span class="sig-text">С любовью и восхищением</span>
+        <div class="sig-line-r"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FLOWERS STRIP ═══ -->
+<section id="flowers-strip">
+  <span class="flower-emoji" id="fe1">🌹</span>
+  <span class="flower-emoji" id="fe2">🌷</span>
+  <span class="flower-emoji" id="fe3">🌸</span>
+  <span class="flower-emoji" id="fe4">💐</span>
+  <span class="flower-emoji" id="fe5">🌺</span>
+  <span class="flower-emoji" id="fe6">🌷</span>
+  <span class="flower-emoji" id="fe7">🌹</span>
+</section>
+
+<!-- ═══ FINAL ═══ -->
+<section id="final">
+  <p class="final-eyebrow" id="finalEye">— Для тебя —</p>
+  <h2 class="final-title" id="finalT">
+    <span class="word-be">Будь счастлива</span>
+    <span class="word-name">Меруерт</span>
+  </h2>
+  <p class="final-sub" id="finalS">Весна расцветает вместе с тобой ✨</p>
+  <div class="final-heart" id="finalH">💗</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     THREE.JS 3D BOUQUET
+════════════════════════════════════════ -->
+<script>
+(function () {
+  /* ─── SETUP ─── */
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const W = () => canvas.parentElement.clientWidth;
+  const H = () => canvas.parentElement.clientHeight;
+  renderer.setSize(W(), H());
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 100);
+  camera.position.set(0, 1.5, 10);
+  camera.lookAt(0, 0.5, 0);
+
+  /* ─── LIGHTS ─── */
+  const ambient = new THREE.AmbientLight(0xfff0f8, 0.6);
+  scene.add(ambient);
+
+  const keyLight = new THREE.DirectionalLight(0xffe0ee, 2.5);
+  keyLight.position.set(5, 10, 5);
+  keyLight.castShadow = true;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.PointLight(0xd4a8e8, 1.8, 20);
+  fillLight.position.set(-4, 3, 3);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.PointLight(0xffe8a0, 1.2, 20);
+  rimLight.position.set(3, -2, -3);
+  scene.add(rimLight);
+
+  // Animated glow light
+  const glowLight = new THREE.PointLight(0xe8547a, 2.0, 8);
+  glowLight.position.set(0, 0, 3);
+  scene.add(glowLight);
+
+  /* ─── HELPERS ─── */
+  function hexColor(hex) { return new THREE.Color(hex); }
+
+  /* ─── FLOWER BUILDER ─── */
+  function makeFlower(options = {}) {
+    const {
+      x = 0, y = 0, z = 0,
+      scale = 1,
+      rotY = 0, rotX = 0, rotZ = 0,
+      petalColor = '#e8547a',
+      petalTip   = '#c0355a',
+      stemColor  = '#4a7c59',
+      leafColor  = '#3a6b47',
+      type = 'tulip',
+    } = options;
+
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.scale.setScalar(scale);
+    group.rotation.set(rotX, rotY, rotZ);
+
+    const pColor = new THREE.Color(petalColor);
+    const tColor = new THREE.Color(petalTip);
+
+    // Helper: smooth petal material (no transmission — avoids rendering artifacts)
+    function petalMat(color, emissiveStrength = 0.06) {
+      const c = new THREE.Color(color);
+      return new THREE.MeshStandardMaterial({
+        color: c,
+        roughness: 0.45,
+        metalness: 0.0,
+        emissive: c,
+        emissiveIntensity: emissiveStrength,
+        side: THREE.DoubleSide,
+      });
+    }
+
+    // ─ Stem ─
+    const stemH = type === 'filler' ? 1.8 : 2.3;
+    const stemR = type === 'filler' ? 0.022 : 0.038;
+    const stemGeo = new THREE.CylinderGeometry(stemR * 0.6, stemR * 1.3, stemH, 10);
+    const stemMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(stemColor), roughness: 0.75, metalness: 0.0 });
+    const stem = new THREE.Mesh(stemGeo, stemMat);
+    stem.position.y = stemH / 2;
+    stem.castShadow = true;
+    group.add(stem);
+
+    // ─ Leaves ─
+    if (type !== 'filler') {
+      function makeLeaf(angle, tilt, sz) {
+        const s = new THREE.Shape();
+        s.moveTo(0, 0);
+        s.bezierCurveTo( 0.28*sz, 0.35*sz, 0.22*sz, 0.75*sz, 0, sz);
+        s.bezierCurveTo(-0.22*sz, 0.75*sz,-0.28*sz, 0.35*sz, 0, 0);
+        const geo = new THREE.ShapeGeometry(s, 16);
+        const pos = geo.attributes.position;
+        for (let v = 0; v < pos.count; v++) {
+          const lx = pos.getX(v), ly = pos.getY(v);
+          pos.setZ(v, -Math.pow(ly * 0.7, 2) * 0.45 - Math.pow(lx, 2) * 1.2);
+        }
+        geo.computeVertexNormals();
+        const leaf = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+          color: new THREE.Color(leafColor), roughness: 0.6, metalness: 0.0, side: THREE.DoubleSide,
+        }));
+        leaf.position.y = stemH * 0.28;
+        leaf.rotation.y = angle;
+        leaf.rotation.x = tilt;
+        leaf.castShadow = true;
+        group.add(leaf);
+      }
+      makeLeaf(rotY + 1.2, -0.45, 1.4);
+      makeLeaf(rotY - 0.9, -0.55, 1.1);
+    }
+
+    // ─ Receptacle ─
+    if (type !== 'filler') {
+      const hGeo = new THREE.SphereGeometry(0.14, 16, 16, 0, Math.PI*2, 0, Math.PI*0.55);
+      const hMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(stemColor), roughness: 0.8 });
+      const h = new THREE.Mesh(hGeo, hMat);
+      h.position.y = stemH;
+      h.rotation.x = Math.PI;
+      group.add(h);
+    }
+
+    // ── TULIP ──
+    if (type === 'tulip') {
+      const numP = 6;
+      for (let i = 0; i < numP; i++) {
+        const a = (i / numP) * Math.PI * 2;
+        const s = new THREE.Shape();
+        s.moveTo(0, 0);
+        s.bezierCurveTo( 0.22, 0.28,  0.22, 0.60,  0.13, 0.95);
+        s.bezierCurveTo( 0.04, 1.08, -0.04, 1.08, -0.13, 0.95);
+        s.bezierCurveTo(-0.22, 0.60, -0.22, 0.28,  0.00, 0.00);
+
+        const geo = new THREE.ShapeGeometry(s, 20);
+        const pos = geo.attributes.position;
+        for (let v = 0; v < pos.count; v++) {
+          const px = pos.getX(v), py = pos.getY(v);
+          // gentle cup outward
+          const pz = -Math.pow(px, 2) * 1.6 - Math.pow(py * 0.5, 2) * 0.3;
+          pos.setZ(v, pz);
+        }
+        geo.computeVertexNormals();
+
+        const mat = petalMat(i % 2 === 0 ? petalColor : petalTip, 0.08);
+        const petal = new THREE.Mesh(geo, mat);
+        petal.position.y = stemH - 0.03;
+        petal.position.x = Math.sin(a) * 0.05;
+        petal.position.z = Math.cos(a) * 0.05;
+        petal.rotation.y = a;
+        petal.rotation.x = -0.18 + (Math.random() - 0.5) * 0.06;
+        petal.castShadow = true;
+        group.add(petal);
+      }
+      // Stamen
+      for (let s = 0; s < 4; s++) {
+        const sGeo = new THREE.CapsuleGeometry(0.012, 0.14, 4, 8);
+        const sMat = new THREE.MeshStandardMaterial({ color: 0xffd040, emissive: 0xffaa00, emissiveIntensity: 0.6, roughness: 0.4 });
+        const st = new THREE.Mesh(sGeo, sMat);
+        st.position.set((Math.random()-0.5)*0.07, stemH + 0.14, (Math.random()-0.5)*0.07);
+        st.rotation.x = (Math.random()-0.5)*0.3;
+        group.add(st);
+      }
+
+    // ── ROSE ──
+    } else if (type === 'rose') {
+      // Large bud sphere to fill center + hide layer-1 gaps
+      const budGeo = new THREE.SphereGeometry(0.18, 18, 18);
+      const budMat = new THREE.MeshStandardMaterial({ color: tColor, emissive: tColor, emissiveIntensity: 0.1, roughness: 0.5 });
+      const bud = new THREE.Mesh(budGeo, budMat);
+      bud.position.y = stemH + 0.1;
+      group.add(bud);
+
+      const layers = 5;
+      for (let l = 1; l <= layers; l++) {
+        const count = 4 + l;
+        const pSz  = 0.22 + l * 0.10;
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + l * 1.2;
+          const s = new THREE.Shape();
+          s.moveTo(0, 0);
+          s.bezierCurveTo( 0.32*pSz, 0.22*pSz,  0.40*pSz, 0.55*pSz, 0, 0.82*pSz);
+          s.bezierCurveTo(-0.40*pSz, 0.55*pSz, -0.32*pSz, 0.22*pSz, 0, 0);
+
+          const geo = new THREE.ShapeGeometry(s, 20);
+          const pos = geo.attributes.position;
+          for (let v = 0; v < pos.count; v++) {
+            const px = pos.getX(v), py = pos.getY(v);
+            const cup  = -Math.pow(px / (pSz * 0.5 || 1), 2) * pSz * 0.6;
+            const curl = (l >= 4) ? Math.pow(py / (pSz || 1), 3) * pSz * 0.3 : 0;
+            pos.setZ(v, cup + curl);
+          }
+          geo.computeVertexNormals();
+
+          const col = l <= 2 ? petalTip : petalColor;
+          const mat = petalMat(col, 0.04 + l * 0.01);
+          const petal = new THREE.Mesh(geo, mat);
+          const spread = 0.05 + l * 0.07;
+          petal.position.y = stemH + 0.05;
+          petal.position.x = Math.sin(a) * spread;
+          petal.position.z = Math.cos(a) * spread;
+          petal.rotation.y = a;
+          // layer 1 nearly closed (-0.55), each outer layer opens +0.12
+          petal.rotation.x = -(0.55 - l * 0.10) + (Math.random()-0.5)*0.05;
+          petal.castShadow = true;
+          group.add(petal);
+        }
+      }
+
+    // ── FILLER (Gypsophila) ──
+    } else if (type === 'filler') {
+      for (let b = 0; b < 7; b++) {
+        const sub = new THREE.Group();
+        sub.position.set(
+          (Math.random()-0.5) * 0.45,
+          stemH + (Math.random()-0.5) * 0.3,
+          (Math.random()-0.5) * 0.45
+        );
+        // 5 tiny petals
+        for (let i = 0; i < 5; i++) {
+          const a = (i/5)*Math.PI*2;
+          const ps = new THREE.Shape();
+          ps.moveTo(0, 0);
+          ps.bezierCurveTo( 0.035, 0.055,  0.04, 0.11, 0, 0.15);
+          ps.bezierCurveTo(-0.04,  0.11,  -0.035, 0.055, 0, 0);
+          const geo = new THREE.ShapeGeometry(ps, 10);
+          geo.computeVertexNormals();
+          const pm = new THREE.MeshStandardMaterial({
+            color: 0xfefefe, emissive: 0xffffff, emissiveIntensity: 0.12,
+            roughness: 0.4, side: THREE.DoubleSide,
+          });
+          const p = new THREE.Mesh(geo, pm);
+          p.rotation.y = a;
+          p.rotation.x = -0.7;
+          p.position.x = Math.sin(a)*0.01;
+          p.position.z = Math.cos(a)*0.01;
+          sub.add(p);
+        }
+        // Glowing yellow center
+        const cGeo = new THREE.SphereGeometry(0.018, 8, 8);
+        const cMat = new THREE.MeshStandardMaterial({ color: 0xffe050, emissive: 0xffcc00, emissiveIntensity: 0.9 });
+        sub.add(new THREE.Mesh(cGeo, cMat));
+        group.add(sub);
+      }
+    }
+
+    return group;
+  }
+
+  /* ─── BOUQUET GROUP ─── */
+  const bouquet = new THREE.Group();
+  scene.add(bouquet);
+
+  // All-rose bouquet — various colors, positions and scales
+  const flowerDefs = [
+    // Centre focal rose — large deep crimson
+    { type:'rose', x:  0.0, y:  0.1, z:  0.0, scale:1.35, rotY: 0.0,  rotX: 0.05, petalColor:'#e8234f', petalTip:'#a01535', stemColor:'#3d7a4a', leafColor:'#2e6038' },
+    // Inner ring
+    { type:'rose', x:  0.6, y:  0.0, z:  0.1, scale:1.15, rotY: 0.9,  rotX: 0.18, petalColor:'#ff7aaa', petalTip:'#e0527e', stemColor:'#4a7c59', leafColor:'#3a6b47' },
+    { type:'rose', x: -0.6, y:  0.0, z:  0.0, scale:1.1,  rotY:-0.8,  rotX: 0.15, petalColor:'#ff3d6b', petalTip:'#c01845', stemColor:'#507c5a', leafColor:'#3a6b47' },
+    { type:'rose', x:  0.1, y:  0.2, z:  0.7, scale:1.05, rotY: 0.3,  rotX: 0.25, petalColor:'#ffa0c8', petalTip:'#e07898', stemColor:'#4a8c5a', leafColor:'#3a7045' },
+    { type:'rose', x: -0.1, y:  0.1, z: -0.7, scale:1.1,  rotY:-1.8,  rotX: 0.20, petalColor:'#e8234f', petalTip:'#b01030', stemColor:'#3d7a4a', leafColor:'#2e6038' },
+    // Outer ring
+    { type:'rose', x:  1.1, y: -0.2, z:  0.3, scale:0.95, rotY: 1.2,  rotX: 0.32, petalColor:'#ff6090', petalTip:'#d03060', stemColor:'#5a8c6a', leafColor:'#3a6b47' },
+    { type:'rose', x: -1.1, y: -0.2, z:  0.2, scale:0.95, rotY:-1.3,  rotX: 0.30, petalColor:'#ff91b4', petalTip:'#e06080', stemColor:'#4a7c59', leafColor:'#3a6b47' },
+    { type:'rose', x:  0.5, y: -0.3, z: -0.8, scale:0.90, rotY: 2.0,  rotX: 0.38, petalColor:'#cc1040', petalTip:'#900020', stemColor:'#3d7a4a', leafColor:'#2e6038' },
+    { type:'rose', x: -0.5, y: -0.3, z:  0.9, scale:0.90, rotY:-0.3,  rotX: 0.40, petalColor:'#ffb8d0', petalTip:'#f08aaa', stemColor:'#4a8c5a', leafColor:'#3a7045' },
+    { type:'rose', x:  0.9, y: -0.4, z: -0.6, scale:0.85, rotY: 2.8,  rotX: 0.42, petalColor:'#e05a80', petalTip:'#b02040', stemColor:'#507c5a', leafColor:'#3a6b47' },
+    { type:'rose', x: -0.9, y: -0.5, z: -0.4, scale:0.85, rotY:-2.5,  rotX: 0.45, petalColor:'#ff4070', petalTip:'#c81040', stemColor:'#5a8c6a', leafColor:'#3a6b47' },
+  ];
+
+  flowerDefs.forEach(def => {
+    bouquet.add(makeFlower(def));
+  });
+
+  // Wrap ribbon (torus)
+  const ribbonGeo = new THREE.TorusGeometry(0.65, 0.08, 12, 40, Math.PI * 1.5);
+  const ribbonMat = new THREE.MeshStandardMaterial({
+    color: hexColor('#e8c0d0'),
+    roughness: 0.3,
+    metalness: 0.2,
+  });
+  const ribbon = new THREE.Mesh(ribbonGeo, ribbonMat);
+  ribbon.rotation.x = Math.PI / 2;
+  ribbon.rotation.z = 0.5;
+  ribbon.position.y = -0.5;
+  bouquet.add(ribbon);
+
+  // Large elegant wrapper paper
+  const wrapShape = new THREE.Shape();
+  wrapShape.moveTo(0, 0); // Bottom tip
+  wrapShape.lineTo(1.5, 2.5); // Right top
+  wrapShape.quadraticCurveTo(0, 2.2, -1.5, 2.5); // Top wave
+  wrapShape.lineTo(0, 0); // Back
+  
+  const wrapGeo = new THREE.ShapeGeometry(wrapShape, 32);
+  const wrapMat = new THREE.MeshStandardMaterial({
+    color: hexColor('#2a1220'),
+    roughness: 0.5,
+    metalness: 0.3,
+    emissive: hexColor('#4a152a'),
+    emissiveIntensity: 0.2,
+    side: THREE.DoubleSide
+  });
+  
+  // Wrap inner cone
+  const coneGeo = new THREE.ConeGeometry(0.8, 1.8, 16, 1, true);
+  const cone = new THREE.Mesh(coneGeo, wrapMat);
+  cone.position.y = -1.2;
+  cone.rotation.x = Math.PI;
+  bouquet.add(cone);
+
+  // Decorative wrap back
+  const wrapBack = new THREE.Mesh(wrapGeo, wrapMat);
+  wrapBack.position.y = -1.5;
+  wrapBack.position.z = -0.4;
+  wrapBack.rotation.z = -Math.PI/12;
+  bouquet.add(wrapBack);
+  
+  const wrapFront = new THREE.Mesh(wrapGeo, wrapMat);
+  wrapFront.position.y = -1.5;
+  wrapFront.position.z = 0.4;
+  wrapFront.rotation.x = -0.2;
+  bouquet.add(wrapFront);
+
+  // Particles around bouquet
+  const particleCount = 250;
+  const positions = new Float32Array(particleCount * 3);
+  const pColors = new Float32Array(particleCount * 3);
+  const sparkColors = [
+    new THREE.Color('#e8547a'),
+    new THREE.Color('#d4a8e8'),
+    new THREE.Color('#d4a847'),
+    new THREE.Color('#ffffff'),
+    new THREE.Color('#ff89a8'),
+  ];
+  for (let i = 0; i < particleCount; i++) {
+    const r = 1.2 + Math.random() * 4.0;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI;
+    positions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    positions[i*3+1] = r * Math.cos(phi) - 0.2;
+    positions[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+    const c = sparkColors[Math.floor(Math.random() * sparkColors.length)];
+    pColors[i*3]   = c.r;
+    pColors[i*3+1] = c.g;
+    pColors[i*3+2] = c.b;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent:true, opacity:0.85 });
+  const particles = new THREE.Points(pGeo, pMat);
+  bouquet.add(particles);
+
+  /* ─── SCROLL ROTATION ─── */
+  let targetRotY = 0;
+  let currentRotY = 0;
+  let targetRotX = 0;
+  let currentRotX = 0;
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const maxScroll = document.body.scrollHeight - window.innerHeight;
+    const progress = scrolled / maxScroll;
+
+    // Full rotation + tilt on scroll
+    targetRotY = progress * Math.PI * 4; // 2 full rotations
+    targetRotX = Math.sin(progress * Math.PI) * 0.4;
+
+    // Progress bar
+    document.getElementById('progress').style.width = (progress * 100) + '%';
+  });
+
+  /* ─── MOUSE PARALLAX on bouquet ─── */
+  let mouseNX = 0, mouseNY = 0;
+  window.addEventListener('mousemove', e => {
+    mouseNX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseNY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  /* ─── RESIZE ─── */
+  window.addEventListener('resize', () => {
+    renderer.setSize(W(), H());
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+  });
+
+  /* ─── ANIMATE ─── */
+  let t = 0;
+  function animate() {
+    t += 0.012;
+    requestAnimationFrame(animate);
+
+    // Smooth scroll rotation
+    currentRotY += (targetRotY - currentRotY) * 0.06;
+    currentRotX += (targetRotX - currentRotX) * 0.06;
+
+    // Idle sway + scroll rotation
+    bouquet.rotation.y = currentRotY + Math.sin(t * 0.4) * 0.08 + mouseNX * 0.15;
+    bouquet.rotation.x = currentRotX + Math.sin(t * 0.3) * 0.04 + mouseNY * 0.08;
+    bouquet.rotation.z = Math.sin(t * 0.25) * 0.03;
+
+    // Gentle floating
+    bouquet.position.y = Math.sin(t * 0.5) * 0.12 - 0.3;
+
+    // Glow light pulse
+    glowLight.intensity = 2.0 + Math.sin(t * 1.8) * 0.8;
+    glowLight.position.x = Math.sin(t * 0.7) * 2;
+    glowLight.position.y = Math.cos(t * 0.5) * 1.5;
+
+    // Spin particles slowly
+    particles.rotation.y -= 0.003;
+    particles.rotation.x += 0.001;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  /* ─── INTRO ANIMATION ─── */
+  bouquet.scale.setScalar(0.01);
+  let introT = 0;
+  function introGrow() {
+    introT += 0.025;
+    const s = Math.min(1, introT * introT * 2);
+    bouquet.scale.setScalar(s);
+    if (s < 1) requestAnimationFrame(introGrow);
+  }
+  setTimeout(introGrow, 400);
+
+})();
+</script>
+
+<!-- ═══ PETAL CANVAS ═══ -->
+<script>
+(function() {
+  const canvas = document.getElementById('petal-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  const COLORS = ['#e8547a','#f07fa0','#d4a8e8','#ffb3c6','#d4a847','#c97de8'];
+
+  class Petal {
+    constructor() { this.reset(true); }
+    reset(init = false) {
+      this.x = Math.random() * canvas.width;
+      this.y = init ? Math.random() * canvas.height : -20;
+      this.size = 4 + Math.random() * 10;
+      this.speedY = 0.5 + Math.random() * 1.5;
+      this.speedX = (Math.random() - 0.5) * 0.8;
+      this.rot = Math.random() * Math.PI * 2;
+      this.rotSpeed = (Math.random() - 0.5) * 0.05;
+      this.alpha = 0.4 + Math.random() * 0.5;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    }
+    update() {
+      this.y += this.speedY;
+      this.x += this.speedX + Math.sin(this.y * 0.02) * 0.4;
+      this.rot += this.rotSpeed;
+      if (this.y > canvas.height + 20) this.reset();
+    }
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+      ctx.globalAlpha = this.alpha;
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.size * 0.5, this.size, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const petals = Array.from({length: 55}, () => new Petal());
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    petals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+
+<!-- ═══ SCROLL OBSERVER ═══ -->
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.2 });
+
+  ['msgWrap','finalT','finalS','finalEye','finalH'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) obs.observe(el);
+  });
+
+  // Flower emoji strip observer
+  const flowerObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.3 });
+  for(let i=1; i<=7; i++){
+    const el = document.getElementById('fe'+i);
+    if(el) flowerObs.observe(el);
+  }
+
+  // Cursor sparkle
+  document.addEventListener('click', e => {
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement('div');
+      const angle = (i / 12) * Math.PI * 2;
+      const dist = 40 + Math.random() * 55;
+      const size = 3 + Math.random() * 6;
+      const colors = ['#e8547a','#c084e8','#d4a847','#fff','#f59ab6','#ddb8f8'];
+      s.style.cssText = `position:fixed;width:${size}px;height:${size}px;border-radius:50%;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        left:${e.clientX}px;top:${e.clientY}px;pointer-events:none;z-index:9999;
+        transform:translate(-50%,-50%);transition:all 0.8s cubic-bezier(.25,.46,.45,.94);opacity:1;`;
+      document.body.appendChild(s);
+      requestAnimationFrame(() => {
+        s.style.transform = `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px)) scale(0)`;
+        s.style.opacity = '0';
+      });
+      setTimeout(() => s.remove(), 800);
+    }
+  });
+</script>
+</body>
+</html>
